@@ -24,6 +24,8 @@ exec-on-workspace-change = ['/bin/bash', '-c',
 
 # Startup hooks
 after-startup-command = [
+  # Initial placement only; workspaces remain movable afterward.
+  '''exec-and-forget /bin/bash -c 'exec /bin/bash "$(dirname "$(realpath "$HOME/.aerospace.toml")")/monitor-layout.sh"'''',
   'exec-and-forget /bin/bash -c "/opt/homebrew/bin/sketchybar --trigger aerospace_workspace_change FOCUSED=$(aerospace list-workspaces --focused | head -n 1); /opt/homebrew/bin/sketchybar --trigger windows_on_spaces"',
   'exec-and-forget borders active_color=0xffe1e3e4 inactive_color=0xff494d64 width=5.0',
 ]
@@ -49,6 +51,24 @@ outer.right = 4
 check-further-callbacks = true
 run = 'exec-and-forget /opt/homebrew/bin/sketchybar --trigger windows_on_spaces'
 
+# Keep automatically floated dialogs from every app on their current workspace.
+# Run this before app-specific rules that also float normal main windows.
+[[on-window-detected]]
+if = 'test %{window-layout} = floating'
+check-further-callbacks = false
+run = 'layout floating'
+
+# Exceptions for panels that apps can expose as normal windows.
+[[on-window-detected]]
+if = 'test %{app-bundle-id} = com.apple.PasswordManagerBrowserExtensionHelper'
+check-further-callbacks = false
+run = 'layout floating'
+
+[[on-window-detected]]
+if = 'test %{app-bundle-id} = org.zotero.zotero && test %{window-title} ~= "linter"'
+check-further-callbacks = false
+run = 'layout floating'
+
 # Apply floating layouts before choosing a workspace.
 [[on-window-detected]]
 if.app-name-regex-substring = 'System Settings'
@@ -58,13 +78,13 @@ run = 'layout floating'
 [[on-window-detected]]
 if.app-name-regex-substring = 'Finder'
 if.window-title-regex-substring = 'Co(py|nnect)|Move|Info|Pref'
-check-further-callbacks = true
+check-further-callbacks = false
 run = 'layout floating'
 
 [[on-window-detected]]
 if.app-name-regex-substring = 'Safari'
 if.window-title-regex-substring = '^(General|(Tab|Password|Website|Extension)s|AutoFill|Se(arch|curity)|Privacy|Advance)$'
-check-further-callbacks = true
+check-further-callbacks = false
 run = 'layout floating'
 
 [[on-window-detected]]
@@ -89,13 +109,13 @@ run = 'layout floating'
 
 [[on-window-detected]]
 if.window-title-regex-substring = '^Software Update$'
-check-further-callbacks = true
+check-further-callbacks = false
 run = 'layout floating'
 
 [[on-window-detected]]
 if.app-name-regex-substring = 'System Information'
 if.window-title-regex-substring = '^About This Mac$'
-check-further-callbacks = true
+check-further-callbacks = false
 run = 'layout floating'
 
 [[on-window-detected]]
@@ -128,46 +148,47 @@ if.app-name-regex-substring = 'FaceTime'
 check-further-callbacks = true
 run = 'layout floating'
 
-# Route newly detected windows only: manual moves persist until a new window opens.
+# Assign new main windows without switching the active workspace.
+# Manual moves persist until a new window opens.
 [[on-window-detected]]
 if = 'test %{app-bundle-id} ~= "^(company[.]thebrowser[.]dia)$"'
 check-further-callbacks = false
-run = 'move-node-to-workspace --focus-follows-window W̲eb'
+run = 'move-node-to-workspace W̲eb'
 
 [[on-window-detected]]
 if = 'test %{app-bundle-id} ~= "^(md[.]obsidian|notion[.]id|com[.]apple[.]Notes)$"'
 check-further-callbacks = false
-run = 'move-node-to-workspace --focus-follows-window Note̲'
+run = 'move-node-to-workspace Note̲'
 
 [[on-window-detected]]
 if = 'test %{app-bundle-id} ~= "^(com[.]tinyspeck[.]slackmacgap|com[.]kakao[.]KakaoTalkMac|com[.]apple[.]iCal)$"'
 check-further-callbacks = false
-run = 'move-node-to-workspace --focus-follows-window C̲omm'
+run = 'move-node-to-workspace C̲omm'
 
 [[on-window-detected]]
 if = 'test %{app-bundle-id} ~= "^(com[.]openai[.]chat|com[.]openai[.]codex|com[.]anthropic[.]claudefordesktop)$"'
 check-further-callbacks = false
-run = 'move-node-to-workspace --focus-follows-window A̲I'
+run = 'move-node-to-workspace A̲I'
 
 [[on-window-detected]]
 if = 'test %{app-bundle-id} ~= "^(com[.]microsoft[.]VSCode|com[.]mitchellh[.]ghostty)$"'
 check-further-callbacks = false
-run = 'move-node-to-workspace --focus-follows-window D̲ev'
+run = 'move-node-to-workspace D̲ev'
 
 [[on-window-detected]]
 if = 'test %{app-bundle-id} ~= "^(com[.]apple[.]Preview|org[.]zotero[.]zotero)$"'
 check-further-callbacks = false
-run = 'move-node-to-workspace --focus-follows-window R̲ead'
+run = 'move-node-to-workspace R̲ead'
 
 [[on-window-detected]]
 if = 'test %{app-bundle-id} ~= "^(com[.]spotify[.]client)$"'
 check-further-callbacks = false
-run = 'move-node-to-workspace --focus-follows-window M̲usic'
+run = 'move-node-to-workspace M̲usic'
 
 # Unassigned apps default to Z1; workspace Z2 is available for manual grouping.
 [[on-window-detected]]
 if = 'true'
-run = 'move-node-to-workspace --focus-follows-window Z1'
+run = 'move-node-to-workspace Z1'
 
 # Main key bindings
 [mode.main.binding]
@@ -254,4 +275,7 @@ alt-comma = 'layout tiles accordion'
 alt-tab = 'workspace-back-and-forth'
 
 # Move the current workspace to the next display, wrapping after the last display.
-cmd-shift-tab = 'move-workspace-to-monitor --wrap-around next'
+alt-shift-tab = 'move-workspace-to-monitor --wrap-around next'
+
+# Restore default monitor placement without locking workspaces to a display.
+ctrl-alt-0 = '''exec-and-forget /bin/bash -c 'exec /bin/bash "$(dirname "$(realpath "$HOME/.aerospace.toml")")/monitor-layout.sh"''''

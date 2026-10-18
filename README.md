@@ -127,11 +127,11 @@ Newly detected windows are assigned by app:
 
 The seven named workspaces are persistent. The underlined letters are part of their names, so copy the exact names when editing commands.
 
-Window callbacks run in this order: notify SketchyBar, apply matching floating layouts, choose a workspace. Floating rules continue processing; a matching workspace assignment stops processing. The last rule uses `if = 'true'` to send unmatched apps to `Z1`.
+Window callbacks run in this order: notify SketchyBar, keep automatically floated dialogs on their current workspace, handle explicit panel exceptions, apply matching floating layouts, choose a workspace. The dialog rule applies to every app before app-specific rules that float main windows. Apple's Passwords Extension Helper and Zotero's Linter also have explicit exceptions for panels exposed as normal windows. Rules for known dialogs also stop processing, while rules that float main windows continue into workspace assignment. A matching workspace assignment stops processing. The last rule uses `if = 'true'` to send unmatched apps to `Z1`.
 
 To assign another app, extend the matching workspace rule or add a rule before the final `Z1` fallback with `check-further-callbacks = false`. There is no separate exclusion list to maintain.
 
-Assignments run when windows are detected. Moving an existing window manually does not cause it to be reassigned, and reloading the config does not reroute existing windows.
+Automatic assignments move windows without switching the active workspace. This also prevents a popup that is not recognized as a dialog from forcing a workspace switch through an assignment rule. Manual move-and-follow shortcuts still switch workspaces. Assignments run when windows are detected; moving an existing window manually does not cause it to be reassigned, and reloading the config does not reroute existing windows.
 
 ### AeroSpace bindings
 
