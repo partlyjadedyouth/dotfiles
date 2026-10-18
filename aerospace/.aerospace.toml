@@ -278,4 +278,4 @@ alt-tab = 'workspace-back-and-forth'
 alt-shift-tab = 'move-workspace-to-monitor --wrap-around next'
 
 # Restore default monitor placement without locking workspaces to a display.
-ctrl-alt-0 = '''exec-and-forget /bin/bash -c 'exec /bin/bash "$(dirname "$(realpath "$HOME/.aerospace.toml")")/monitor-layout.sh"''''
+alt-shift-0 = '''exec-and-forget /bin/bash -c 'exec /bin/bash "$(dirname "$(realpath "$HOME/.aerospace.toml")")/monitor-layout.sh"''''
