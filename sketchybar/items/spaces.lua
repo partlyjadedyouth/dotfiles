@@ -17,6 +17,7 @@ local refresh_queued = false
 local queued_focused_workspace = nil
 local focused_workspace = nil
 local workspace_monitors = {}
+local workspace_widths = {}
 
 local function set_workspace_items(workspace, properties)
   for _, collection in ipairs({ spaces, space_brackets, space_paddings }) do
@@ -85,6 +86,7 @@ local function update_focused_space(workspace, callback)
 end
 
 local function remove_space(workspace)
+  workspace_widths[workspace] = nil
   if spaces[workspace] ~= nil then
     sbar.remove(spaces[workspace].name)
     spaces[workspace] = nil
@@ -210,6 +212,14 @@ local function sync_workspaces(callback)
   end)
 end
 
+-- Bounding rects use global coordinates; hidden items report -9999 or nothing.
+local function visible_rect(info, rect_key)
+  local rect = info.bounding_rects and info.bounding_rects[rect_key]
+  if rect and info.geometry.drawing == "on" and rect.origin[1] > -9999 then
+    return rect
+  end
+end
+
 local function fit_workspaces(apps_by_space, callback)
   sbar.exec("sketchybar --query front_app", function(front_app)
     -- The existing menu toggle hides front_app together with the workspace row.
@@ -218,10 +228,6 @@ local function fit_workspaces(apps_by_space, callback)
     then
       if callback then callback() end
       return
-    end
-    -- Start with every name visible. Only empty, unfocused spaces may be hidden.
-    for _, workspace in ipairs(workspace_order) do
-      set_workspace_items(workspace, { drawing = true })
     end
 
     sbar.exec("aerospace list-monitors --format '%{monitor-appkit-nsscreen-screens-id} %{monitor-name}'", function(monitors)
@@ -234,42 +240,72 @@ local function fit_workspaces(apps_by_space, callback)
       end
 
       sbar.exec("sketchybar --query displays", function(displays)
+        -- Decide every space's visibility first, then change only the ones that
+        -- differ. Showing everything and hiding again made spaces flicker.
+        local infos, desired = {}, {}
+        for _, workspace in ipairs(workspace_order) do
+          if spaces[workspace] ~= nil then
+            infos[workspace] = spaces[workspace]:query()
+            desired[workspace] = true
+          end
+        end
+
         if type(displays) == "table" then
           for _, display in ipairs(displays) do
             local id = tostring(display["arrangement-id"])
             if built_in[id] then
               local rect_key = "display-" .. id
+              local origin_x = display.frame.x or 0
               local widths = {}
-              local total, start = 0, nil
+              local total = 0
               for _, workspace in ipairs(workspace_order) do
-                if workspace_monitors[workspace] == id then
-                  local info = spaces[workspace]:query()
-                  local rect = info.bounding_rects and info.bounding_rects[rect_key]
+                local info = infos[workspace]
+                if info and workspace_monitors[workspace] == id then
+                  local rect = visible_rect(info, rect_key)
                   if rect then
-                    local width = rect.size[1] + workspace_gap
+                    workspace_widths[workspace] = rect.size[1] + workspace_gap
                       + info.geometry.padding_left + info.geometry.padding_right
-                    widths[workspace] = width
-                    total = total + width
-                    start = math.min(start or rect.origin[1], rect.origin[1])
                   end
+                  -- Hidden spaces keep the width measured while they were drawn.
+                  widths[workspace] = workspace_widths[workspace]
+                  total = total + (widths[workspace] or 0)
                 end
               end
-              local front_rect = type(front_app) == "table" and front_app.bounding_rects
-                and front_app.bounding_rects[rect_key]
+
+              -- Spaces start right after the Apple logo. Convert to the
+              -- display's own coordinates so a secondary display's offset
+              -- does not count as used width.
+              local start = 0
+              local apple = sbar.query("apple.logo")
+              local apple_rect = type(apple) == "table" and visible_rect(apple, rect_key)
+              if apple_rect then
+                start = apple_rect.origin[1] - origin_x + apple_rect.size[1]
+                  + apple.geometry.padding_right
+              end
+              local front_rect = type(front_app) == "table"
+                and visible_rect(front_app, rect_key)
               -- Reserve the notch's default 200-point width, the spaces toggle,
               -- the current app name, and a small safety margin.
-              local available = (display.frame.w - 200) / 2 - (start or 0)
+              local available = (display.frame.w - 200) / 2 - start
                 - 40 - (front_rect and front_rect.size[1] or 0)
               for i = #workspace_order, 1, -1 do
                 local workspace = workspace_order[i]
                 if total > available and widths[workspace]
-                  and workspace ~= focused_workspace and #apps_by_space[workspace] == 0
+                  and workspace ~= focused_workspace
+                  and #(apps_by_space[workspace] or {}) == 0
                 then
-                  set_workspace_items(workspace, { drawing = false })
+                  desired[workspace] = false
                   total = total - widths[workspace]
                 end
               end
             end
+          end
+        end
+
+        for workspace, drawing in pairs(desired) do
+          local current = infos[workspace].geometry.drawing == "on"
+          if current ~= drawing then
+            set_workspace_items(workspace, { drawing = drawing })
           end
         end
         if callback then callback() end

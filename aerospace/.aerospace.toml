@@ -148,47 +148,47 @@ if.app-name-regex-substring = 'FaceTime'
 check-further-callbacks = true
 run = 'layout floating'
 
-# Assign new main windows without switching the active workspace.
+# Assign new main windows to their workspace and follow them there.
 # Manual moves persist until a new window opens.
 [[on-window-detected]]
 if = 'test %{app-bundle-id} ~= "^(company[.]thebrowser[.]dia)$"'
 check-further-callbacks = false
-run = 'move-node-to-workspace W̲eb'
+run = 'move-node-to-workspace --focus-follows-window W̲eb'
 
 [[on-window-detected]]
 if = 'test %{app-bundle-id} ~= "^(md[.]obsidian|notion[.]id|com[.]apple[.]Notes)$"'
 check-further-callbacks = false
-run = 'move-node-to-workspace Note̲'
+run = 'move-node-to-workspace --focus-follows-window Note̲'
 
 [[on-window-detected]]
 if = 'test %{app-bundle-id} ~= "^(com[.]tinyspeck[.]slackmacgap|com[.]kakao[.]KakaoTalkMac|com[.]apple[.]iCal)$"'
 check-further-callbacks = false
-run = 'move-node-to-workspace C̲omm'
+run = 'move-node-to-workspace --focus-follows-window C̲omm'
 
 [[on-window-detected]]
 if = 'test %{app-bundle-id} ~= "^(com[.]openai[.]chat|com[.]openai[.]codex|com[.]anthropic[.]claudefordesktop)$"'
 check-further-callbacks = false
-run = 'move-node-to-workspace A̲I'
+run = 'move-node-to-workspace --focus-follows-window A̲I'
 
 [[on-window-detected]]
 if = 'test %{app-bundle-id} ~= "^(com[.]microsoft[.]VSCode|com[.]mitchellh[.]ghostty)$"'
 check-further-callbacks = false
-run = 'move-node-to-workspace D̲ev'
+run = 'move-node-to-workspace --focus-follows-window D̲ev'
 
 [[on-window-detected]]
 if = 'test %{app-bundle-id} ~= "^(com[.]apple[.]Preview|org[.]zotero[.]zotero)$"'
 check-further-callbacks = false
-run = 'move-node-to-workspace R̲ead'
+run = 'move-node-to-workspace --focus-follows-window R̲ead'
 
 [[on-window-detected]]
 if = 'test %{app-bundle-id} ~= "^(com[.]spotify[.]client)$"'
 check-further-callbacks = false
-run = 'move-node-to-workspace M̲usic'
+run = 'move-node-to-workspace --focus-follows-window M̲usic'
 
 # Unassigned apps default to Z1; workspace Z2 is available for manual grouping.
 [[on-window-detected]]
 if = 'true'
-run = 'move-node-to-workspace Z1'
+run = 'move-node-to-workspace --focus-follows-window Z1'
 
 # Main key bindings
 [mode.main.binding]
