@@ -110,7 +110,8 @@ local function create_space(workspace)
   local space = sbar.add("item", space_name, {
     drawing = false,
     icon = {
-      font = { family = settings.font.numbers, size = 12.0 },
+      -- SF Pro: SF Mono has no U+0332, so underlined workspace letters fell back to Menlo.
+      font = { family = settings.font.text, size = 12.0 },
       string = workspace,
       padding_left = 8,
       padding_right = 8,

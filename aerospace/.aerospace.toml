@@ -161,7 +161,7 @@ check-further-callbacks = false
 run = 'move-node-to-workspace --focus-follows-window Note̲'
 
 [[on-window-detected]]
-if = 'test %{app-bundle-id} ~= "^(com[.]tinyspeck[.]slackmacgap|com[.]kakao[.]KakaoTalkMac|com[.]apple[.]iCal)$"'
+if = 'test %{app-bundle-id} ~= "^(com[.]tinyspeck[.]slackmacgap|com[.]kakao[.]KakaoTalkMac|com[.]apple[.]iCal|com[.]meta[.]endo)$"'
 check-further-callbacks = false
 run = 'move-node-to-workspace --focus-follows-window C̲omm'
 
