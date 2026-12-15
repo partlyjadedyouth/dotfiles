@@ -82,9 +82,9 @@ The bar also expects:
 - SF Pro / SF Mono fonts, or a compatible replacement
 - AeroSpace to be installed, because workspace widgets are driven by `aerospace` events and shell commands
 
-The Vorssaint widget on the right opens the app's native menu-bar panel. If Vorssaint is not running, clicking the widget launches it first, then attempts to open the panel after a short delay. Its transparent logo is stored in [`sketchybar/assets/vorssaint.png`](sketchybar/assets/vorssaint.png).
+The Vorssaint widget on the right opens the app's panel by reopening Vorssaint (`open -a Vorssaint`). If Vorssaint is not running, clicking the widget launches it first, then reopens it after a short delay to show the panel. Press Esc or click elsewhere to close the panel. Its transparent logo is stored in [`sketchybar/assets/vorssaint.png`](sketchybar/assets/vorssaint.png).
 
-Native menu clicks require macOS Accessibility access for SketchyBar or its `menus` helper. If access is blocked, the Vorssaint widget opens **System Settings → Privacy & Security → Accessibility**. Enable access there and click the widget again.
+The widget does not click Vorssaint's menu-bar icon: since macOS 27.2, third-party menu-bar icons are hosted by `MenuBarAgent` and are not visible to Accessibility, so the `menus` helper cannot find them. The app-menu items on the left still use the `menus` helper and need Accessibility access.
 
 App icons for workspace labels combine the upstream mapping with personal overrides in [`sketchybar/helpers/app_icons_overrides.lua`](sketchybar/helpers/app_icons_overrides.lua). Refresh the upstream mapping and app font with `./sketchybar/helpers/update_app_font.sh`.
 

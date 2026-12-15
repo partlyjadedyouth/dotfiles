@@ -23,21 +23,23 @@ local vorssaint = sbar.add("item", "widgets.vorssaint", {
   },
 })
 
-local function open_menu()
-  sbar.exec('"$CONFIG_DIR/helpers/menus/bin/menus" -s Vorssaint'
-    .. " || open 'x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility'")
+-- Reopening a running Vorssaint shows its app panel. Clicking its status item
+-- through the menus helper no longer works: since macOS 27.2 third-party
+-- status items are hosted by MenuBarAgent and are not exposed to Accessibility.
+local function open_panel()
+  sbar.exec("open -a Vorssaint")
 end
 
 vorssaint:subscribe("mouse.clicked", function()
   sbar.exec("pgrep -x Vorssaint", function(result)
     if strings.trim(result) ~= "" then
-      open_menu()
+      open_panel()
       return
     end
 
     sbar.exec("open -g -a Vorssaint", function()
-      -- Give the newly launched app time to register its menu-bar item.
-      sbar.delay(1, open_menu)
+      -- A fresh launch does not show the panel; reopen once the app is up.
+      sbar.delay(1, open_panel)
     end)
   end)
 end)
