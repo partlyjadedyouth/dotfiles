@@ -79,7 +79,7 @@ This setup compiles helper binaries from [`sketchybar/helpers/`](sketchybar/help
 The bar also expects:
 
 - the SketchyBar Lua integration to be installed
-- SF Pro / SF Mono fonts, or a compatible replacement
+- SF Pro font, or a compatible replacement
 - AeroSpace to be installed, because workspace widgets are driven by `aerospace` events and shell commands
 
 The Vorssaint widget on the right opens the app's panel by reopening Vorssaint (`open -a Vorssaint`). If Vorssaint is not running, clicking the widget launches it first, then reopens it after a short delay to show the panel. Press Esc or click elsewhere to close the panel. Its transparent logo is stored in [`sketchybar/assets/vorssaint.png`](sketchybar/assets/vorssaint.png).
