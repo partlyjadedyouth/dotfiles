@@ -166,7 +166,7 @@ check-further-callbacks = false
 run = 'move-node-to-workspace --focus-follows-window C̲omm'
 
 [[on-window-detected]]
-if = 'test %{app-bundle-id} ~= "^(com[.]openai[.]chat|com[.]openai[.]codex|com[.]anthropic[.]claudefordesktop)$"'
+if = 'test %{app-bundle-id} ~= "^(com[.]openai[.]chat|com[.]openai[.]codex|com[.]anthropic[.]claudefordesktop|com[.]google[.]antigravity|com[.]google[.]GeminiMacOS)$"'
 check-further-callbacks = false
 run = 'move-node-to-workspace --focus-follows-window A̲I'
 
